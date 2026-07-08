@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaEsp — Premium ESP Solution</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #000000;
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --card-border: rgba(255, 255, 255, 0.10);
+            --text-primary: #FFFFFF;
+            --text-secondary: #A1A1AA;
+            --btn-bg: #FFFFFF;
+            --btn-text: #000000;
+            --accent: #FF3333;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ── Loading Screen ── */
+        .loading-screen {
+            position: fixed;
+            inset: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.8s;
+        }
+        .loading-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-logo {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -0.03em;
+            background: linear-gradient(135deg, #fff 0%, #888 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: logoFade 1.2s ease-in-out infinite alternate;
+        }
+        @keyframes logoFade { 0% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        /* ── Noise Texture ── */
+        .noise-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            background-repeat: repeat;
+            background-size: 256px 256px;
+        }
+
+        /* ── Soft Blur Gradient Background ── */
+        .blur-gradient {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .blur-gradient::before {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80vw;
+            height: 80vw;
+            background: radial-gradient(circle, rgba(255,255,255,0.04) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(80px);
+        }
+        .blur-gradient::after {
+            content: '';
+            position: absolute;
+            bottom: -10%;
+            right: -10%;
+            width: 60vw;
+            height: 60vw;
+            background: radial-gradient(circle, rgba(255,255,255,0.02) 0%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(100px);
+        }
+
+        /* ── Main Content ── */
+        .main-content {
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            animation: pageFadeIn 1s ease-out 1.5s forwards;
+        }
+        @keyframes pageFadeIn { to { opacity: 1; } }
+
+        /* ── Hero Section ── */
+        .hero {
+            min-height: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 24px 24px 12px;
+            position: relative;
+        }
+        .hero-brand {
+            font-size: clamp(2.5rem, 7vw, 4.5rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            line-height: 1.1;
+            margin-bottom: 16px;
+            background: linear-gradient(180deg, #FFFFFF 0%, #A1A1AA 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ── Product Preview (Logo Image) ── */
+        .hero-product {
+            width: 100%;
+            max-width: 240px;
+            margin: 0 auto;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .hero-product:hover { transform: scale(1.03); }
+        .hero-product img {
+            width: 100%;
+            height: auto;
+            border-radius: 20px;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* ── Features Section ── */
+        .features {
+            padding: 12px 24px 16px;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+        .features-title {
+            font-size: 0.7rem;
+            font-weight: 600;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 6px;
+        }
+        @media (max-width: 480px) {
+            .features-grid { grid-template-columns: 1fr; }
+        }
+        .feature-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 12px 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.35s ease;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .feature-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255,255,255,0.2);
+        }
+        .feature-icon {
+            width: 28px;
+            height: 28px;
+            min-width: 28px;
+            border-radius: 7px;
+            background: rgba(255, 51, 51, 0.12);
+            border: 1px solid rgba(255, 51, 51, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+        .feature-icon svg {
+            width: 14px;
+            height: 14px;
+            color: var(--accent);
+        }
+        .feature-text {
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+        }
+
+        /* ── Pricing Section ── */
+        .pricing {
+            padding: 16px 24px 24px;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        /* ═══ PRICING GRID ═══ */
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 640px) {
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+
+        .pricing-card-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* ═══ ALL PRICING CARDS — SAME FIXED SIZE ═══ */
+        .pricing-card {
+            width: 100%;
+            /* FIXED height — all cards same size */
+            height: 140px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            padding: 18px 16px;
+            text-align: center;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.4s ease;
+            cursor: default;
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            position: relative;
+            overflow: hidden;
+        }
+        .pricing-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* Inline badge — positioned absolute so it doesn't affect card height */
+        .pricing-card .inline-badge {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.6rem;
+            font-weight: 600;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            padding: 2px 10px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid var(--card-border);
+            border-radius: 100px;
+            display: inline-block;
+        }
+
+        .pricing-card-icon {
+            width: 26px;
+            height: 26px;
+            margin-bottom: 6px;
+            opacity: 0.6;
+            flex-shrink: 0;
+        }
+        .pricing-card-duration {
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 3px;
+            letter-spacing: -0.01em;
+        }
+        .pricing-card-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.02em;
+        }
+
+        /* ═══ 60-DAY CARD — SAME SIZE AS OTHERS ═══ */
+        .pricing-card-wrapper-60 {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 10px;
+            grid-column: 1 / -1;
+            width: 100%;
+        }
+
+        /* Desktop: 60-day card SAME width as other cards */
+        @media (min-width: 641px) {
+            .pricing-card-wrapper-60 {
+                /* Center the wrapper in the grid */
+                justify-self: center;
+                width: 100%;
+                max-width: 100%;
+            }
+            .pricing-card-wrapper-60 .pricing-card {
+                /* Same width as other cards (50% minus half gap) */
+                width: calc(50% - 5px);
+                /* Same height as other cards */
+                height: 140px;
+            }
+        }
+
+        /* Mobile: full width like other cards */
+        @media (max-width: 640px) {
+            .pricing-card-wrapper-60 .pricing-card {
+                width: 100%;
+                height: 140px;
+            }
+        }
+
+        /* ── CTA Button ── */
+        .cta-section {
+            padding: 12px 24px 48px;
+            text-align: center;
+        }
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--btn-bg);
+            color: var(--btn-text);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            padding: 14px 30px;
+            border-radius: 100px;
+            border: none;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0,0,0,0.05) 0%, transparent 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        .cta-button:hover {
+            transform: scale(1.04);
+            box-shadow: 0 8px 32px rgba(255,255,255,0.1);
+        }
+        .cta-button:hover::before { opacity: 1; }
+        .cta-button svg { width: 20px; height: 20px; flex-shrink: 0; }
+        .cta-button span { position: relative; z-index: 1; }
+
+        /* ── Footer ── */
+        .footer {
+            padding: 20px 24px;
+            text-align: center;
+            border-top: 1px solid var(--card-border);
+        }
+        .footer-text { font-size: 0.78rem; color: var(--text-secondary); line-height: 1.5; }
+
+        /* ── Scroll Reveal ── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal.visible { opacity: 1; transform: translateY(0); }
+
+        /* Stagger delays */
+        .feature-card:nth-child(1) { transition-delay: 0s; }
+        .feature-card:nth-child(2) { transition-delay: 0.05s; }
+        .feature-card:nth-child(3) { transition-delay: 0.10s; }
+        .feature-card:nth-child(4) { transition-delay: 0.15s; }
+        .feature-card:nth-child(5) { transition-delay: 0.20s; }
+        .feature-card:nth-child(6) { transition-delay: 0.25s; }
+        .pricing-card-wrapper:nth-child(1) .reveal { transition-delay: 0s; }
+        .pricing-card-wrapper:nth-child(2) .reveal { transition-delay: 0.06s; }
+        .pricing-card-wrapper:nth-child(3) .reveal { transition-delay: 0.12s; }
+        .pricing-card-wrapper:nth-child(4) .reveal { transition-delay: 0.18s; }
+        .pricing-card-wrapper:nth-child(5) .reveal { transition-delay: 0.24s; }
+        .pricing-card-wrapper:nth-child(6) .reveal { transition-delay: 0.30s; }
+        .pricing-card-wrapper-60 .reveal { transition-delay: 0.36s; }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div class="loading-screen" id="loader">
+        <div class="loader-logo">NovaEsp</div>
+    </div>
+
+    <!-- Background Effects -->
+    <div class="blur-gradient"></div>
+    <div class="noise-overlay"></div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Hero Section -->
+        <section class="hero">
+            <h1 class="hero-brand reveal">NovaEsp</h1>
+            <div class="hero-product reveal">
+                <img src="novaesplandingpage.jpg" alt="NovaEsp Logo">
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="features">
+            <p class="features-title reveal">Features</p>
+            <div class="features-grid">
+
+                <div class="feature-card reveal">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                            <circle cx="12" cy="12" r="3"/>
+                        </svg>
+                    </div>
+                    <span class="feature-text">Hide ESP in Recording</span>
+                </div>
+
+                <div class="feature-card reveal">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"/>
+                            <circle cx="12" cy="12" r="3"/>
+                            <line x1="12" y1="2" x2="12" y2="5"/>
+                            <line x1="12" y1="19" x2="12" y2="22"/>
+                            <line x1="2" y1="12" x2="5" y2="12"/>
+                            <line x1="19" y1="12" x2="22" y2="12"/>
+                        </svg>
+                    </div>
+                    <span class="feature-text">Aimbot HRD</span>
+                </div>
+
+                <div class="feature-card reveal">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                            <path d="M2 17l10 5 10-5"/>
+                            <path d="M2 12l10 5 10-5"/>
+                        </svg>
+                    </div>
+                    <span class="feature-text">BT 150m & 400m</span>
+                </div>
+
+                <div class="feature-card reveal">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+                        </svg>
+                    </div>
+                    <span class="feature-text">MAGIC BT 400m</span>
+                </div>
+
+                <div class="feature-card reveal">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
+                        </svg>
+                    </div>
+                    <span class="feature-text">Wide View & Small Cross</span>
+                </div>
+
+                <div class="feature-card reveal">
+                    <div class="feature-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                            <path d="M9 12l2 2 4-4"/>
+                        </svg>
+                    </div>
+                    <span class="feature-text">Powerful Bypass (NO BAN)</span>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Pricing Section -->
+        <section class="pricing">
+            <div class="pricing-grid">
+
+                <!-- 5 Hours — Trial -->
+                <div class="pricing-card-wrapper">
+                    <div class="pricing-card reveal">
+                        <span class="inline-badge">Trial</span>
+                        <div class="pricing-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/>
+                                <polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                        </div>
+                        <div class="pricing-card-duration">5 Hours</div>
+                        <div class="pricing-card-price">₹60</div>
+                    </div>
+                </div>
+
+                <!-- 1 Day -->
+                <div class="pricing-card-wrapper">
+                    <div class="pricing-card reveal">
+                        <div class="pricing-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="pricing-card-duration">1 Day</div>
+                        <div class="pricing-card-price">₹100</div>
+                    </div>
+                </div>
+
+                <!-- 3 Day -->
+                <div class="pricing-card-wrapper">
+                    <div class="pricing-card reveal">
+                        <div class="pricing-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="pricing-card-duration">3 Day</div>
+                        <div class="pricing-card-price">₹250</div>
+                    </div>
+                </div>
+
+                <!-- 7 Day -->
+                <div class="pricing-card-wrapper">
+                    <div class="pricing-card reveal">
+                        <div class="pricing-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="pricing-card-duration">7 Day</div>
+                        <div class="pricing-card-price">₹400</div>
+                    </div>
+                </div>
+
+                <!-- 15 Day -->
+                <div class="pricing-card-wrapper">
+                    <div class="pricing-card reveal">
+                        <div class="pricing-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="pricing-card-duration">15 Day</div>
+                        <div class="pricing-card-price">₹700</div>
+                    </div>
+                </div>
+
+                <!-- 30 Day — Premium -->
+                <div class="pricing-card-wrapper">
+                    <div class="pricing-card reveal">
+                        <span class="inline-badge">Premium</span>
+                        <div class="pricing-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="pricing-card-duration">30 Day</div>
+                        <div class="pricing-card-price">₹1000</div>
+                    </div>
+                </div>
+
+                <!-- 60 Day — Centered Below Grid -->
+                <div class="pricing-card-wrapper pricing-card-wrapper-60">
+                    <div class="pricing-card reveal">
+                        <div class="pricing-card-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                                <line x1="16" y1="2" x2="16" y2="6"/>
+                                <line x1="8" y1="2" x2="8" y2="6"/>
+                                <line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div class="pricing-card-duration">60 Day</div>
+                        <div class="pricing-card-price">₹1400</div>
+                    </div>
+                </div>
+
+            </div><!-- /pricing-grid -->
+
+        </section>
+
+        <!-- CTA Section -->
+        <section class="cta-section">
+            <a href="https://t.me/KITYGAMER" target="_blank" rel="noopener noreferrer" class="cta-button reveal">
+                <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.479.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+                </svg>
+                <span>Buy on Telegram</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:16px;height:16px;opacity:0.5;">
+                    <polyline points="9 18 15 12 9 6"/>
+                </svg>
+            </a>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p class="footer-text">© 2026 NovaEsp<br>All Rights Reserved.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+            }, 1200);
+        });
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    revealObserver.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.reveal').forEach(el => {
+            revealObserver.observe(el);
+        });
+    </script>
+
+</body>
+</html>
